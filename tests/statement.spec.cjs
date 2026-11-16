@@ -255,7 +255,7 @@ test('keyboard: skip link first, then the whole generator in order, and copy / d
   expect(at('Statement preview')).toBeGreaterThan(at('updated'));
   expect(at('Copy the English HTML')).toBeGreaterThan(at('Statement preview'));
   expect(at('Download the English page')).toBe(at('Copy the English HTML') + 1);
-  expect(at('Meliora Novotech Ltd')).toBeGreaterThan(at('Download the English page'));
+  expect(at('Meliora')).toBeGreaterThan(at('Download the English page'));
   expect(seen.at(-1)).toBe('MIT with visible attribution');
 
   // Fill in by keyboard and download with Enter.
@@ -383,10 +383,18 @@ test('320px wide at 200% text: no horizontal scrolling', async ({page}) => {
   }
 });
 
-test('the generator shows the visible credit with both links', async ({page}) => {
-  await page.goto('/he/');
-  const credit = page.locator('.ms-credit');
-  await expect(credit).toContainText('נוצר על ידי');
-  await expect(credit.getByRole('link', {name: 'מליורה נובוטק בע"מ'})).toHaveAttribute('href', 'https://melioranovotech.com');
-  await expect(credit.getByRole('link', {name: 'קוד המקור ב-GitHub'})).toHaveAttribute('href', 'https://github.com/melioradev/meliora-statement');
+test('the credit: a small “By Meliora” at the right, linked to melioranovotech.com, in both languages', async ({page}) => {
+  for (const [path, text] of [['/', 'By Meliora'], ['/he/', 'פיתוח Meliora']]) {
+    await page.goto(path);
+    const credit = page.locator('.ms-credit');
+    await expect(credit).toHaveText(text);
+    await expect(credit.getByRole('link')).toHaveCount(1);
+    await expect(credit.getByRole('link', {name: 'Meliora', exact: true})).toHaveAttribute('href', 'https://melioranovotech.com');
+    // Flush with the right edge of the generator in both directions.
+    const [right, edge] = await Promise.all([
+      credit.evaluate(el => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().right; }),
+      page.locator('.ms-layout').evaluate(el => el.getBoundingClientRect().right),
+    ]);
+    expect(Math.abs(right - edge), `at the right on ${path}`).toBeLessThanOrEqual(1);
+  }
 });

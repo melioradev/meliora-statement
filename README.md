@@ -81,7 +81,7 @@ window.MelioraStatementConfig = {
 
 Override the `--ms-*` color tokens on `.meliora-statement` to match your site; see the top of `src/meliora-statement.css`.
 
-The unmodified generator shows "Made by Meliora Novotech Ltd" with links under the form; keep it visible (see [License](#license)).
+The unmodified generator shows a small "By Meliora" line under the form ("פיתוח Meliora" in Hebrew), with "Meliora" linking to melioranovotech.com; keep it visible (see [License](#license)).
 
 ## In code
 
@@ -144,11 +144,11 @@ Not included yet: statements in other languages, a section on physical premises 
 **MIT with visible attribution:** see [LICENSE](LICENSE).
 
 - You may use, copy, modify and redistribute it, including in commercial products, for free.
-- Every site or product that uses the generator, or a modified version, must visibly show **"Made by Meliora Novotech Ltd"** (or a translation), with working links to <https://melioranovotech.com> and to this repository. The unmodified generator already shows this credit under the form.
+- Every site or product that uses the generator, or a modified version, must visibly show **"By Meliora"** (or a translation, such as "פיתוח Meliora"), with "Meliora" linking to <https://melioranovotech.com>. The unmodified generator already shows this credit at the bottom right, under the form.
 - **The statements you make with it are yours** and don't need any credit. Adding the optional "made with Meliora Statement" line is up to you.
 
 The generator and its output are not legal advice.
 
 ---
 
-<p align="center">Made by <a href="https://melioranovotech.com">Meliora Novotech Ltd</a></p>
+<p align="center">By <a href="https://melioranovotech.com">Meliora</a></p>

@@ -1,4 +1,6 @@
-/*! Meliora Statement 0.1.0 | MIT with visible attribution | https://github.com/melioradev/meliora-statement */
+/*! Meliora Statement 0.1.0 | MIT with visible attribution | https://github.com/melioradev/meliora-statement
+    By Meliora (https://melioranovotech.com). The "By Meliora" credit, with its link, under the generator must stay.
+    See LICENSE. */
 // The generator: builds the form, the live preview and the copy / download controls inside one element.
 // Needs src/meliora-statement.js first. Settings: window.MelioraStatementConfig (see README).
 (() => {
@@ -85,9 +87,7 @@
         langs: 'Choose at least one language.',
         exceptions: 'List at least one part that is not accessible, or choose “Fully conforms”.',
       },
-      madeBy: 'Made by',
-      company: 'Meliora Novotech Ltd',
-      source: 'Source on GitHub',
+      madeBy: 'By {name}',
     },
     he: {
       notice: '<strong>נוסח טיוטה.</strong> נוסח ההצהרה טרם נבדק על ידי עורך דין. לפני הפרסום, יש לבדוק אותו עם יועץ משפטי ולוודא שכל משפט בו נכון לגבי האתר שלכם.',
@@ -167,9 +167,7 @@
         langs: 'יש לבחור לפחות שפה אחת.',
         exceptions: 'יש לפרט לפחות חלק אחד שאינו נגיש, או לבחור "עומד בדרישות התקן".',
       },
-      madeBy: 'נוצר על ידי',
-      company: 'מליורה נובוטק בע"מ',
-      source: 'קוד המקור ב-GitHub',
+      madeBy: 'פיתוח {name}',
     },
   };
 
@@ -318,10 +316,10 @@
       el('h2', {id: id('output-title'), text: t.outputTitle}),
       previewRadios, empty, preview, actions, status, details);
 
+    // The "By Meliora" credit, as in Meliora WhatsApp. The license requires it to stay visible.
+    const [before, after] = t.madeBy.split('{name}');
     const credit = el('p', {className: 'ms-credit'},
-      `${t.madeBy} `, el('a', {href: 'https://melioranovotech.com', text: t.company}),
-      ' · ', el('a', {href: 'https://github.com/melioradev/meliora-statement', text: t.source, lang: 'en', dir: 'ltr'}));
-    if (ui === 'he') credit.lastChild.removeAttribute('lang'); // "קוד המקור ב-GitHub" is Hebrew text
+      before, el('a', {href: 'https://melioranovotech.com', text: 'Meliora'}), after);
 
     root.classList.add('meliora-statement');
     root.lang = ui;
