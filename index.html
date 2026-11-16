@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accessibility statement generator for Israeli websites — Meliora Statement</title>
+<meta name="description" content="Fill in a form and get an accessibility statement for an Israeli website (IS 5568, WCAG 2.1 AA) in Hebrew and English, ready to copy or download. Free, and everything stays in your browser.">
+<link rel="alternate" hreflang="en" href="https://melioradev.github.io/meliora-statement/">
+<link rel="alternate" hreflang="he" href="https://melioradev.github.io/meliora-statement/he/">
+<link rel="icon" href="docs/favicon.png" type="image/png">
+<link rel="stylesheet" href="demo/page.css">
+<link rel="stylesheet" href="src/meliora-statement.css">
+<!-- The generator: the statement engine, then the form. Both deferred; it builds itself inside #meliora-statement. -->
+<script src="src/meliora-statement.js" defer></script>
+<script src="src/meliora-statement-ui.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="page-header">
+  <p class="brand"><img src="docs/favicon.png" width="64" height="64" alt="">Meliora Statement</p>
+  <nav aria-label="Page language"><a href="he/" lang="he" hreflang="he">עברית</a></nav>
+</header>
+<main id="main" tabindex="-1">
+  <h1>Accessibility statement generator</h1>
+  <p class="lead">Fill in the form to get an accessibility statement for your website in Hebrew and English, following regulation 35 of the Equal Rights for Persons with Disabilities (Accessibility Adjustments for Service) Regulations, 2013, and Israeli Standard IS 5568. Copy the HTML into your site or download a ready page. Everything happens in your browser: nothing you type is sent anywhere.</p>
+  <div id="meliora-statement">
+    <noscript><p>The generator needs JavaScript. You can also use the statement text from the <a href="https://github.com/melioradev/meliora-statement">source code</a>.</p></noscript>
+  </div>
+</main>
+<footer class="page-footer">
+  <p>Meliora Statement 0.1.0 · <a href="https://github.com/melioradev/meliora-statement/blob/main/LICENSE">MIT with visible attribution</a> · This tool is not legal advice.</p>
+</footer>
+</body>
+</html>

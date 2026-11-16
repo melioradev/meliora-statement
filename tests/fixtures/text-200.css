@@ -1,0 +1,2 @@
+/* Test fixture: 200% text size, loaded as a file so it passes the strict CSP. */
+html { font-size: 200% !important; }

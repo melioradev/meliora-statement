@@ -1,0 +1,20 @@
+/* The generator page around the tool: header, intro and footer. The tool's own styles are in src/meliora-statement.css. */
+:root { --paper: #f6f8fc; --ink: #15173f; --muted: #4a4f68; --line: #d8dfeb; --brand: #2557b4; --button: #2557b4; color-scheme: light; }
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #0e1030; --ink: #eef1fb; --muted: #b9c0dc; --line: #2c3160; --brand: #8ab4ff; --button: #3b6fd4; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+a { color: var(--brand); }
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+[tabindex="-1"]:focus { outline: none; }
+.skip { position: absolute; inset-inline-start: 1rem; top: -4rem; padding: .5rem 1rem; background: var(--button); color: #fff; border-radius: .4rem; z-index: 10; }
+.skip:focus { top: 1rem; }
+.page-header, main, .page-footer { max-width: 80rem; margin: 0 auto; padding: 1.25rem 1rem; }
+.page-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); }
+.brand { margin: 0; font-weight: 700; font-size: 1.125rem; }
+.brand img { width: 2rem; height: 2rem; vertical-align: middle; margin-inline-end: .5rem; }
+.page-header nav a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 .5rem; }
+main h1 { overflow-wrap: break-word; hyphens: auto; margin: .5rem 0 .75rem; font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem); line-height: 1.2; }
+.lead { max-width: 52rem; margin: 0 0 2rem; font-size: 1.125rem; color: var(--muted); }
+.page-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .9375rem; }
