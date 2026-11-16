@@ -319,7 +319,7 @@
     // The "By Meliora" credit, as in Meliora WhatsApp. The license requires it to stay visible.
     const [before, after] = t.madeBy.split('{name}');
     const credit = el('p', {className: 'ms-credit'},
-      before, el('a', {href: 'https://melioranovotech.com', text: 'Meliora'}), after);
+      before, el('a', {href: 'https://melioranovotech.com', text: 'Meliora', lang: ui === 'en' ? false : 'en', dir: ui === 'en' ? false : 'ltr'}), after);
 
     root.classList.add('meliora-statement');
     root.lang = ui;

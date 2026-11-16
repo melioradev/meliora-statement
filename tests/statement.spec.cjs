@@ -389,7 +389,10 @@ test('the credit: a small “By Meliora” at the right, linked to melioranovote
     const credit = page.locator('.ms-credit');
     await expect(credit).toHaveText(text);
     await expect(credit.getByRole('link')).toHaveCount(1);
-    await expect(credit.getByRole('link', {name: 'Meliora', exact: true})).toHaveAttribute('href', 'https://melioranovotech.com');
+    const link = credit.getByRole('link', {name: 'Meliora', exact: true});
+    await expect(link).toHaveAttribute('href', 'https://melioranovotech.com');
+    // On the Hebrew page the English word is marked as English, so screen readers say it with an English voice.
+    expect(await link.evaluate(a => a.closest('[lang]').lang)).toBe('en');
     // Flush with the right edge of the generator in both directions.
     const [right, edge] = await Promise.all([
       credit.evaluate(el => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().right; }),
