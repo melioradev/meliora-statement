@@ -74,6 +74,8 @@ test.describe('engine', () => {
     expect(he).toContain('עודכן לאחרונה: 15 בנובמבר 2026');
     expect(he).toContain('האתר נבדק בבדיקות אוטומטיות, בשימוש במקלדת בלבד ובקוראי מסך.');
     expect(he).toContain('מצב ההתאמה: האתר עומד בדרישות התקן באופן חלקי.');
+    // "Checked" (נבדק) and "no audit yet" (ביקורת) are different words, or the two sentences contradict each other.
+    expect(S.render({...FULL, auditDate: ''}, 'he')).toContain('האתר נבדק בבדיקות אוטומטיות ובשימוש במקלדת בלבד. טרם נערכה באתר ביקורת נגישות.');
     expect(he).toContain('?subject=%D7%A0%D7%92%D7%99%D7%A9%D7%95%D7%AA');
   });
 
