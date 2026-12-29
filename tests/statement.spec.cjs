@@ -29,14 +29,18 @@ async function axe(page) {
 test.beforeEach(async ({page}) => {
   await page.addInitScript(() => {
     window.__csp = [];
-    document.addEventListener('securitypolicyviolation', e => window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`));
+    document.addEventListener('securitypolicyviolation', e => window.__csp.push(`${e.violatedDirective} ${e.blockedURI} ${e.target && e.target.nodeName}`));
   });
   page.__errors = [];
   page.on('pageerror', error => page.__errors.push(String(error)));
 });
-test.afterEach(async ({page}) => {
+// WebKit reports a style-src-attr violation for every <select> under a strict CSP, even one written in plain HTML with no
+// script on the page (Chromium and Firefox don't). The "Standard" field is a <select>.
+const webkitSelect = (browserName, report) => browserName === 'webkit' && report === 'style-src-attr inline SELECT';
+test.afterEach(async ({page, browserName}) => {
   expect(page.__errors).toEqual([]);
-  expect(await page.evaluate(() => window.__csp || []).catch(() => [])).toEqual([]);
+  const csp = await page.evaluate(() => window.__csp || []).catch(() => []);
+  expect(csp.filter(report => !webkitSelect(browserName, report))).toEqual([]);
 });
 
 /* ---------- the statement engine (no browser) ---------- */
@@ -485,15 +489,22 @@ test.describe('README', () => {
 
 /* ---------- reflow and the credit ---------- */
 
-test('320px wide at 200% text: no horizontal scrolling', async ({page}) => {
-  await page.setViewportSize({width: 320, height: 640});
-  for (const url of ['/', '/he/']) {
-    await page.goto(url);
-    await page.addStyleTag({url: '/tests/fixtures/text-200.css'});
-    await fill(page, {...FULL, menu: true});
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-  }
-});
+for (const [name, css] of [['', 'text-200.css'], [' in a wide font', 'text-200-wide.css']]) {
+  test(`320px wide at 200% text${name}: no horizontal scrolling`, async ({page}) => {
+    await page.setViewportSize({width: 320, height: 640});
+    for (const url of ['/', '/he/']) {
+      await page.goto(url);
+      await page.addStyleTag({url: `/tests/fixtures/${css}`});
+      const width = () => page.evaluate(() => document.documentElement.scrollWidth);
+      await page.locator('[data-action="copy"]').click(); // empty form: every error message is on the page
+      await expect(page.locator('.ms-error:visible').first()).toBeVisible();
+      expect.soft(await width(), `${url} with errors`).toBeLessThanOrEqual(320);
+      await fill(page, {...FULL, menu: true});
+      expect.soft(await width(), `${url} filled in`).toBeLessThanOrEqual(320);
+      await page.evaluate(() => localStorage.clear()); // the next page starts empty
+    }
+  });
+}
 
 test('the credit: a small “Made by Meliora” at the right, linked to melioranovotech.com, in both languages', async ({page}) => {
   for (const [path, text] of [['/', 'Made by Meliora'], ['/he/', 'פיתוח Meliora']]) {

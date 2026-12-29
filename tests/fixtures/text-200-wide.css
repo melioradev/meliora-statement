@@ -1,0 +1,4 @@
+/* Test fixture: 200% text size in letters wider than those of any common system font, on every computer.
+   Every system has a monospace font, and the letter spacing makes up for the differences between them. */
+html { font-size: 200% !important; }
+* { font-family: monospace !important; letter-spacing: .2em !important; }
