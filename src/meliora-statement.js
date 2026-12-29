@@ -90,7 +90,6 @@
       reply: days => `We aim to reply within ${days === 1 ? '1 business day' : `${days} business days`}.`,
       credit: link => `This statement was made with ${link} by Meliora Novotech.`,
       missing: {org: 'organization name', name: 'coordinator’s name', email: 'email', phone: 'phone', date: 'date', limits: 'list the parts that are not accessible'},
-      and: 'and',
       pageTitle: org => `Accessibility statement — ${org}`,
       description: org => `How ${org} makes its website accessible, its conformance with Israeli Standard IS 5568, and how to contact its accessibility coordinator.`,
     },
@@ -157,7 +156,6 @@
       reply: days => `אנו שואפים להשיב תוך ${days === 1 ? 'יום עסקים אחד' : `${days} ימי עסקים`}.`,
       credit: link => `הצהרה זו נוצרה באמצעות ${link} של מליורה נובוטק.`,
       missing: {org: 'שם הארגון', name: 'שם רכז הנגישות', email: 'דוא"ל', phone: 'טלפון', date: 'תאריך', limits: 'פרטו את החלקים שאינם נגישים'},
-      and: 'ו',
       pageTitle: org => `הצהרת נגישות — ${org}`,
       description: org => `כיצד ${org} מנגישים את האתר, מצב ההתאמה לתקן הישראלי ת"י 5568, ודרכי הפנייה לרכז הנגישות.`,
     },
@@ -201,7 +199,7 @@
     out.langs = LANGS.filter(l => out.langs.includes(l));
     out.checks = CHECKS.filter(c => out.checks.includes(c));
     out.features = FEATURES.filter(f => out.features.includes(f));
-    if (!STANDARDS[out.standard]) out.standard = base.standard;
+    if (!Object.keys(STANDARDS).includes(out.standard)) out.standard = base.standard;
     if (!STATUSES.includes(out.status)) out.status = base.status;
     return out;
   }
@@ -210,10 +208,18 @@
   const lines = text => str(text).split(/\r?\n/).map(s => s.trim().replace(/^[-*•]\s+/, '')).filter(Boolean);
   const other = lang => (lang === 'he' ? 'en' : 'he');
 
+  // User text, escaped. Text only in the other script (an English address in the Hebrew field) gets its own direction, so
+  // its numbers and punctuation stay in order: "30 Main St", not "Main St 30".
+  const HEBREW = /[\u0590-\u05ff]/, LATIN = /[a-z]/i;
+  function own(text, lang) {
+    const [script, foreign] = lang === 'he' ? [HEBREW, LATIN] : [LATIN, HEBREW];
+    return foreign.test(text) && !script.test(text) ? `<span dir="${DIR[other(lang)]}">${esc(text)}</span>` : esc(text);
+  }
+
   /** The value of a name-like field in this language, or the other language's, with its language marked. */
   function named(data, key, lang) {
-    const own = str(data[key][lang]).trim();
-    if (own) return {html: esc(own)};
+    const value = str(data[key][lang]).trim();
+    if (value) return {html: own(value, lang)};
     const alt = str(data[key][other(lang)]).trim();
     if (alt) return {html: `<span lang="${other(lang)}" dir="${DIR[other(lang)]}">${esc(alt)}</span>`};
     return null;
@@ -229,10 +235,15 @@
       return url;
     } catch { return null; }
   }
-  const isDate = value => /^\d{4}-\d{2}-\d{2}$/.test(str(value)) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`));
+  // A real calendar day: some engines read 2026-02-30 as 2 March, so the parsed date has to give the same text back.
+  const isDate = value => {
+    const date = new Date(`${str(value)}T00:00:00Z`);
+    return /^\d{4}-\d{2}-\d{2}$/.test(str(value)) && !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+  };
   const isEmail = value => /^[A-Za-z0-9.!#$%&'*+/=^_`{|}~-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/.test(str(value).trim());
   const phoneDigits = value => str(value).replace(/\D/g, '');
-  const isPhone = value => /^\+?[\d\s\-().]+$/.test(str(value).trim()) && phoneDigits(value).length >= 7 && phoneDigits(value).length <= 15;
+  const isStar = value => /^\*\d{4}$/.test(str(value).trim()); // Israeli short number, such as *1234
+  const isPhone = value => isStar(value) || (/^\+?[\d\s\-().]+$/.test(str(value).trim()) && phoneDigits(value).length >= 7 && phoneDigits(value).length <= 15);
   const replyDays = value => {
     const n = Number(str(value).trim());
     return Number.isInteger(n) && n >= 1 && n <= 90 ? n : null;
@@ -287,7 +298,7 @@
    * options.comment: start with an HTML comment saying how it was made and that it needs legal review (default true).
    */
   function render(input, lang = 'he', options = {}) {
-    if (!TEXT[lang]) throw new RangeError(`Meliora Statement: unknown language "${lang}" (use "he" or "en")`);
+    if (!LANGS.includes(lang)) throw new RangeError(`Meliora Statement: unknown language "${lang}" (use "he" or "en")`);
     const data = normalize(input);
     const t = TEXT[lang];
     const level = Math.min(Math.max(Number(options.level) || 1, 1), 5);
@@ -318,7 +329,7 @@
 
     // Features
     const features = data.features.map(f => (f === 'language' ? t.feature.language(data.langs.length === 2) : t.feature[f]));
-    const more = lines(data.more[lang]).map(esc);
+    const more = lines(data.more[lang]).map(line => own(line, lang));
     if (features.length || more.length) {
       out.push(`<${h2}>${t.featuresTitle}</${h2}>`);
       out.push(`<ul>\n${[...features, ...more].map(item => `  <li>${item}</li>`).join('\n')}\n</ul>`);
@@ -335,7 +346,7 @@
     }
 
     // Known limitations
-    const limits = lines(data.exceptions[lang]).map(esc);
+    const limits = lines(data.exceptions[lang]).map(line => own(line, lang));
     if (limits.length || data.status !== 'full') {
       out.push(`<${h2}>${t.limitsTitle}</${h2}>`);
       out.push(`<p>${t.limits}</p>`);
@@ -347,8 +358,8 @@
     const address = named(data, 'address', lang);
     const email = str(data.email).trim();
     const phone = str(data.phone).trim();
-    const emailHtml = isEmail(email) ? `<a href="mailto:${esc(email)}?subject=${encodeURIComponent(t.subject)}">${ltr(esc(email))}</a>` : email ? ltr(esc(email)) : gap('email');
-    const phoneHtml = isPhone(phone) ? `<a href="tel:${phone.trim().startsWith('+') ? '+' : ''}${phoneDigits(phone)}">${ltr(esc(phone))}</a>` : phone ? ltr(esc(phone)) : gap('phone');
+    const emailHtml = isEmail(email) ? `<a href="mailto:${email.replace(/[^\w.@+~-]/g, encodeURIComponent).replace(/'/g, '%27')}?subject=${encodeURIComponent(t.subject)}">${ltr(esc(email))}</a>` : email ? ltr(esc(email)) : gap('email');
+    const phoneHtml = isPhone(phone) ? `<a href="tel:${/^[+*]/.test(phone) ? phone[0] : ''}${phoneDigits(phone)}">${ltr(esc(phone))}</a>` : phone ? ltr(esc(phone)) : gap('phone');
     out.push(`<${h2}>${t.contactTitle}</${h2}>`);
     out.push(`<p>${t.contact}</p>`);
     const items = [
@@ -367,9 +378,9 @@
 
   /** A complete HTML page with the statement: no styles or scripts, so it works under any Content-Security-Policy. */
   function page(input, lang = 'he', options = {}) {
+    if (!LANGS.includes(lang)) throw new RangeError(`Meliora Statement: unknown language "${lang}" (use "he" or "en")`);
     const data = normalize(input);
     const t = TEXT[lang];
-    if (!t) throw new RangeError(`Meliora Statement: unknown language "${lang}" (use "he" or "en")`);
     const orgText = str(data.org[lang]).trim() || str(data.org[other(lang)]).trim() || `[${t.missing.org}]`;
     const body = render(data, lang, {...options, comment: false, level: 1});
     const comment = render(data, lang, {comment: true}).split('\n')[0];

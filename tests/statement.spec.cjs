@@ -94,6 +94,29 @@ test.describe('engine', () => {
     expect(S.validate({...FULL, exceptions: {he: 'x', en: ''}}, 'en').map(e => e.field)).toEqual(['exceptions.en']);
   });
 
+  test('dates must exist, star numbers are phone numbers, and an email cannot add to its mailto: link', () => {
+    for (const day of ['2026-02-30', '2026-04-31', '2027-02-29']) expect(S.validate({...FULL, auditDate: day}).map(e => `${e.field}:${e.code}`), day).toEqual(['auditDate:date']);
+    expect(S.validate({...FULL, auditDate: '2028-02-29'})).toEqual([]);
+    expect(S.formatDate('2026-02-30', 'en')).toBe(null);
+    expect(S.validate({...FULL, phone: '*1234'})).toEqual([]);
+    expect(S.render({...FULL, phone: '*1234'}, 'he')).toContain('<a href="tel:*1234"><span dir="ltr">*1234</span></a>');
+    expect(S.validate({...FULL, phone: '*12'}).map(e => e.field)).toEqual(['phone']);
+    expect(S.render({...FULL, email: 'a&cc=b%41@example.com'}, 'en')).toContain('href="mailto:a%26cc%3Db%2541@example.com?subject=Accessibility"');
+  });
+
+  test('text only in the other script gets its own direction; mixed text is left alone', () => {
+    const he = S.render({...FULL, org: {he: 'Example Ltd.'}, address: {he: '30 Example St, Haifa'}, more: {he: 'קוד HTML תקין'}}, 'he');
+    expect(he).toContain('<p><span dir="ltr">Example Ltd.</span> רואה');
+    expect(he).toContain('<span dir="ltr">30 Example St, Haifa</span>');
+    expect(he).toContain('<li>קוד HTML תקין</li>');
+    expect(S.render({...FULL, address: {en: 'רחוב הדוגמה 1'}}, 'en')).toContain('<span dir="rtl">רחוב הדוגמה 1</span>');
+  });
+
+  test('unknown settings fall back to the defaults, and an unknown language is an error', () => {
+    expect(S.normalize({standard: 'constructor', status: 'toString', langs: ['fr']})).toMatchObject({standard: 'wcag21', status: 'partial', langs: []});
+    for (const make of [S.render, S.page]) for (const lang of ['fr', 'constructor']) expect(() => make(FULL, lang)).toThrow(RangeError);
+  });
+
   test('the full page has the language, direction, title and the legal-review comment, and no styles or scripts', () => {
     const html = S.page(FULL, 'he');
     expect(html.startsWith('<!doctype html>\n<!-- Hebrew accessibility statement made with Meliora Statement')).toBe(true);
