@@ -438,8 +438,8 @@ test('320px wide at 200% text: no horizontal scrolling', async ({page}) => {
   }
 });
 
-test('the credit: a small “By Meliora” at the right, linked to melioranovotech.com, in both languages', async ({page}) => {
-  for (const [path, text] of [['/', 'By Meliora'], ['/he/', 'פיתוח Meliora']]) {
+test('the credit: a small “Made by Meliora” at the right, linked to melioranovotech.com, in both languages', async ({page}) => {
+  for (const [path, text] of [['/', 'Made by Meliora'], ['/he/', 'פיתוח Meliora']]) {
     await page.goto(path);
     const credit = page.locator('.ms-credit');
     await expect(credit).toHaveText(text);

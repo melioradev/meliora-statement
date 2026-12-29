@@ -1,5 +1,5 @@
 /*! Meliora Statement 0.1.0 | MIT with visible attribution | https://github.com/melioradev/meliora-statement
-    By Meliora (https://melioranovotech.com). The "By Meliora" credit, with its link, under the generator must stay.
+    The "Made by Meliora" credit under the generator, with its link to https://melioranovotech.com, must stay.
     See LICENSE. */
 // The generator: builds the form, the live preview and the copy / download controls inside one element.
 // Needs src/meliora-statement.js first. Settings: window.MelioraStatementConfig (see README).
@@ -89,7 +89,7 @@
         langs: 'Choose at least one language.',
         exceptions: 'List at least one part that is not accessible, or choose “Fully conforms”.',
       },
-      madeBy: 'By {name}',
+      madeBy: 'Made by {name}',
     },
     he: {
       notice: '<strong>נוסח טיוטה.</strong> נוסח ההצהרה טרם נבדק על ידי עורך דין. לפני הפרסום, יש לבדוק אותו עם יועץ משפטי ולוודא שכל משפט בו נכון לגבי האתר שלכם.',
@@ -320,7 +320,7 @@
       el('h2', {id: id('output-title'), text: t.outputTitle}),
       previewRadios, empty, preview, actions, status, details);
 
-    // The "By Meliora" credit, as in Meliora WhatsApp. The license requires it to stay visible.
+    // The "Made by Meliora" credit. The license requires it to stay visible.
     const [before, after] = t.madeBy.split('{name}');
     const credit = el('p', {className: 'ms-credit'},
       before, el('a', {href: 'https://melioranovotech.com', text: 'Meliora', lang: ui === 'en' ? false : 'en', dir: ui === 'en' ? false : 'ltr'}), after);

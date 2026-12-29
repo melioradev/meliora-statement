@@ -9,7 +9,7 @@ First version: project #2 in `PROJECT-IDEAS.md` (melioradev/meliora-landing).
 - Live preview in either language, with missing details highlighted. Copy the HTML, or download a complete page per language with no styles or scripts.
 - Validation before copying or downloading, with errors in text next to each field and focus on the first.
 - Answers saved in the browser, with "Start over".
-- A small credit at the bottom right of the generator, as in Meliora WhatsApp: "By Meliora" ("פיתוח Meliora" in Hebrew), linked to melioranovotech.com. On the Hebrew page, "Meliora" is marked as English for screen readers.
+- A small credit at the bottom right of the generator: "Made by Meliora" ("פיתוח Meliora" in Hebrew), linked to melioranovotech.com. On the Hebrew page, "Meliora" is marked as English for screen readers.
 - `window.MelioraStatementConfig` for embedding: mount point, form language, defaults, storage, file name. `src/meliora-statement.js` also works in Node (`render`, `page`, `validate`).
 - Wording based on the hand-written statements on melioranovotech.com. **All statement wording is a draft that has not been reviewed by legal counsel**; the generator and every generated statement say so. The license's new condition 3 (generated statements need no credit) also needs counsel's review.
 - Works under a strict Content-Security-Policy. Tests: engine, axe (both languages, light and dark, and the downloaded pages), keyboard, RTL, validation, copy, download, storage, config, and 320 px at 200% text.
