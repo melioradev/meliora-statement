@@ -1,7 +1,7 @@
 {
   "name": "meliora-statement",
   "version": "0.1.0",
-  "description": "A free accessibility statement generator for Israeli websites (regulation 35, IS 5568, WCAG AA), in Hebrew and English. No dependencies, and nothing leaves the browser.",
+  "description": "A free accessibility statement generator for Israeli websites (regulation 35E, IS 5568, WCAG AA), in Hebrew and English. No dependencies, and nothing leaves the browser.",
   "keywords": [
     "accessibility",
     "accessibility-statement",
