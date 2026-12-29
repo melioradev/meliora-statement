@@ -146,7 +146,8 @@ test.describe('engine', () => {
   test('the credit line is off by default', () => {
     expect(S.defaults().credit).toBe(false);
     expect(S.render(FULL, 'en')).not.toContain('<small>');
-    expect(S.render({...FULL, credit: true}, 'en')).toContain('<a href="https://github.com/melioradev/meliora-statement">Meliora Statement</a>');
+    expect(S.render({...FULL, credit: true}, 'en')).toContain('made with <a href="https://github.com/melioradev/meliora-statement">Meliora Statement</a> by <a href="https://melioranovotech.com">Meliora</a>.');
+    expect(S.render({...FULL, credit: true}, 'he')).toContain('של <a href="https://melioranovotech.com" lang="en" dir="ltr">Meliora</a>.');
   });
 });
 

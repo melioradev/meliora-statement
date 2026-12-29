@@ -15,6 +15,7 @@
 
   const VERSION = '0.1.0';
   const REPO = 'https://github.com/melioradev/meliora-statement';
+  const SITE = 'https://melioranovotech.com';
   const LANGS = ['he', 'en'];
   const DIR = {he: 'rtl', en: 'ltr'};
   const LOCALE = {he: 'he-IL', en: 'en-GB'};
@@ -90,7 +91,7 @@
       subject: 'Accessibility',
       help: 'To help us respond, please tell us what the problem is, the page address, and the browser and assistive technology you used, if any.',
       reply: days => `We aim to reply within ${days === 1 ? '1 business day' : `${days} business days`}.`,
-      credit: link => `This statement was made with ${link} by Meliora Novotech.`,
+      credit: (tool, maker) => `This statement was made with ${tool} by ${maker}.`,
       missing: {org: 'organization name', name: 'coordinator’s name', email: 'email', phone: 'phone', date: 'date', limits: 'list the parts that are not accessible'},
       pageTitle: org => `Accessibility statement — ${org}`,
       description: org => `How ${org} makes its website accessible, its conformance with Israeli Standard IS 5568, and how to contact its accessibility coordinator.`,
@@ -156,7 +157,7 @@
       subject: 'נגישות',
       help: 'כדי שנוכל לטפל בפנייה, נשמח אם תציינו מהי הבעיה, מהי כתובת העמוד, באיזה דפדפן השתמשתם ובאיזו טכנולוגיה מסייעת, אם יש.',
       reply: days => `אנו שואפים להשיב תוך ${days === 1 ? 'יום עסקים אחד' : `${days} ימי עסקים`}.`,
-      credit: link => `הצהרה זו נוצרה באמצעות ${link} של מליורה נובוטק.`,
+      credit: (tool, maker) => `הצהרה זו נוצרה באמצעות ${tool} של ${maker}.`,
       missing: {org: 'שם הארגון', name: 'שם רכז הנגישות', email: 'דוא"ל', phone: 'טלפון', date: 'תאריך', limits: 'פרטו את החלקים שאינם נגישים'},
       pageTitle: org => `הצהרת נגישות — ${org}`,
       description: org => `נגישות האתר של ${org}: ההתאמות שבוצעו, מצב ההתאמה לתקן הישראלי ת"י 5568, ודרכי הפנייה לרכז הנגישות.`,
@@ -374,7 +375,10 @@
     const days = replyDays(data.replyDays);
     out.push(`<p>${t.help}${days ? ` ${t.reply(days)}` : ''}</p>`);
 
-    if (data.credit) out.push(`<p><small>${t.credit(`<a href="${REPO}">Meliora Statement</a>`)}</small></p>`);
+    if (data.credit) {
+      const mark = lang === 'en' ? '' : ' lang="en" dir="ltr"';
+      out.push(`<p><small>${t.credit(`<a href="${REPO}"${mark}>Meliora Statement</a>`, `<a href="${SITE}"${mark}>Meliora</a>`)}</small></p>`);
+    }
     return `${out.join('\n')}\n`;
   }
 
