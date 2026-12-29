@@ -1,13 +1,15 @@
 /*! Meliora Statement 0.1.0 | MIT with visible attribution | https://github.com/melioradev/meliora-statement */
 // The statement itself: wording in Hebrew and English, rendering to HTML, and validation.
-// No DOM needed, so it also runs in Node: const {render, page, validate} = require('meliora-statement').
+// No DOM needed, so it also runs in Node: import {render, page, validate} from 'meliora-statement' (or require).
 //
 // LEGAL REVIEW NEEDED: every sentence in TEXT below is draft wording written by developers. It has not been reviewed
 // by legal counsel. Until it has, the generator says so, and every statement it makes carries an HTML comment saying so.
 (function (root, factory) {
   const api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
-  else root.MelioraStatement = Object.assign(root.MelioraStatement || {}, api);
+  const isModule = typeof module === 'object' && module.exports;
+  if (isModule) module.exports = api;
+  // In a page, also when bundled: the form (meliora-statement-ui.js) finds the engine here.
+  if (!isModule || typeof document === 'object') root.MelioraStatement = Object.assign(root.MelioraStatement || api, api);
 })(typeof globalThis !== 'undefined' ? globalThis : this, () => {
   'use strict';
 
@@ -406,3 +408,6 @@
 
   return {version: VERSION, LANGS, DIR, STANDARDS, STATUSES, CHECKS, FEATURES, defaults, normalize, validate, render, page, formatDate};
 });
+
+// Never runs: it only lists the names, so that Node can offer them to `import {render} from 'meliora-statement'`.
+0 && (module.exports = {version, LANGS, DIR, STANDARDS, STATUSES, CHECKS, FEATURES, defaults, normalize, validate, render, page, formatDate});

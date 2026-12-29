@@ -1,20 +1,49 @@
 {
   "name": "meliora-statement",
   "version": "0.1.0",
-  "private": true,
-  "description": "Accessibility statement generator for Israeli websites (regulation 35, IS 5568 / WCAG 2.1 AA), in Hebrew and English. Static, no dependencies, nothing leaves the browser.",
-  "keywords": ["accessibility", "accessibility-statement", "a11y", "wcag", "is-5568", "israel", "hebrew", "rtl", "generator"],
+  "description": "A free accessibility statement generator for Israeli websites (regulation 35, IS 5568, WCAG AA), in Hebrew and English. No dependencies, and nothing leaves the browser.",
+  "keywords": [
+    "accessibility",
+    "accessibility-statement",
+    "a11y",
+    "wcag",
+    "is-5568",
+    "israel",
+    "hebrew",
+    "rtl",
+    "generator"
+  ],
   "homepage": "https://melioradev.github.io/meliora-statement/",
-  "repository": {"type": "git", "url": "git+https://github.com/melioradev/meliora-statement.git"},
-  "bugs": {"url": "https://github.com/melioradev/meliora-statement/issues"},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/melioradev/meliora-statement.git"
+  },
+  "bugs": {
+    "url": "https://github.com/melioradev/meliora-statement/issues"
+  },
   "author": "Meliora Novotech Ltd (https://melioranovotech.com)",
   "license": "SEE LICENSE IN LICENSE",
   "main": "src/meliora-statement.js",
-  "files": ["src/", "CHANGELOG.md"],
+  "exports": {
+    ".": "./src/meliora-statement.js",
+    "./ui": "./src/meliora-statement-ui.js",
+    "./css": "./src/meliora-statement.css",
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "jsdelivr": "src/meliora-statement.js",
+  "unpkg": "src/meliora-statement.js",
+  "sideEffects": true,
+  "files": [
+    "src/",
+    "CHANGELOG.md"
+  ],
   "scripts": {
     "serve": "node tests/server.mjs",
-    "check": "node --check src/meliora-statement.js && node --check src/meliora-statement-ui.js && node --check tests/server.mjs",
-    "test": "playwright test"
+    "check": "node --check src/meliora-statement.js && node --check src/meliora-statement-ui.js && node --check tests/server.mjs && node --check scripts/screenshots.mjs",
+    "test": "playwright test",
+    "screenshots": "node scripts/screenshots.mjs",
+    "prepublishOnly": "npm run check"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",

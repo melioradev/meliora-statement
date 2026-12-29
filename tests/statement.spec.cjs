@@ -5,14 +5,15 @@ const S = require('../src/meliora-statement.js');
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'";
+// Made-up answers.
 const FULL = {
   langs: ['he', 'en'],
-  org: {he: 'מליורה נובוטק בע"מ', en: 'Meliora Novotech Ltd'},
-  site: 'melioranovotech.com',
-  name: {he: 'דנה לוי', en: 'Dana Levi'},
-  phone: '077-801-1128', email: 'info@melioranovotech.com',
-  address: {he: 'רחוב שלמה אבן גבירול 30, תל אביב', en: '30 Shlomo Ibn Gabirol St, Tel Aviv'},
-  exceptions: {he: 'טופס יצירת הקשר משתמש ב-Cloudflare Turnstile.', en: 'The contact form uses Cloudflare Turnstile.'},
+  org: {he: 'חברת הדוגמה בע"מ', en: 'Example Company Ltd'},
+  site: 'example.co.il',
+  name: {he: 'ישראלה ישראלי', en: 'Israela Israeli'},
+  phone: '03-123-4567', email: 'access@example.co.il',
+  address: {he: 'רחוב הדוגמה 1, תל אביב', en: '1 Example St, Tel Aviv'},
+  exceptions: {he: 'מפת הסניפים אינה פועלת במקלדת. רשימת הכתובות מופיעה מתחת למפה.', en: 'The branch map does not work with the keyboard. The addresses are listed below it.'},
   auditDate: '2026-10-01', updated: '2026-11-15', menu: true,
 };
 const gen = page => page.locator('.meliora-statement');
@@ -61,13 +62,13 @@ test.describe('engine', () => {
     const en = S.render({...FULL, checks: ['automated', 'keyboard', 'screenReader'], auditor: {en: 'Acme Access'}}, 'en');
     expect(en).toContain('<h1>Accessibility statement</h1>');
     expect(en).toContain('Last updated: 15 November 2026');
-    expect(en).toContain('<a href="https://melioranovotech.com/" dir="ltr">melioranovotech.com</a>');
+    expect(en).toContain('<a href="https://example.co.il/" dir="ltr">example.co.il</a>');
     expect(en).toContain('Conformance status: partially conforms.');
     expect(en).toContain('checked with automated testing, keyboard-only use and screen readers.');
     expect(en).toContain('audit was done on 1 October 2026 by Acme Access.');
-    expect(en).toContain('<a href="mailto:info@melioranovotech.com?subject=Accessibility"><span dir="ltr">info@melioranovotech.com</span></a>');
-    expect(en).toContain('<a href="tel:0778011128"><span dir="ltr">077-801-1128</span></a>');
-    expect(en).toContain('<li>The contact form uses Cloudflare Turnstile.</li>');
+    expect(en).toContain('<a href="mailto:access@example.co.il?subject=Accessibility"><span dir="ltr">access@example.co.il</span></a>');
+    expect(en).toContain('<a href="tel:031234567"><span dir="ltr">03-123-4567</span></a>');
+    expect(en).toContain('<li>The branch map does not work with the keyboard. The addresses are listed below it.</li>');
     expect(en).toContain('<caption>Accessibility menu keyboard shortcuts</caption>');
     const he = S.render({...FULL, checks: ['automated', 'keyboard', 'screenReader']}, 'he');
     expect(he).toContain('<h1>הצהרת נגישות</h1>');
@@ -80,9 +81,9 @@ test.describe('engine', () => {
   });
 
   test('an empty name falls back to the other language, marked with its language', () => {
-    const he = S.render({...FULL, name: {he: '', en: 'Dana Levi'}}, 'he');
-    expect(he).toContain('<strong>שם:</strong> <span lang="en" dir="ltr">Dana Levi</span>');
-    expect(S.validate({...FULL, name: {he: '', en: 'Dana Levi'}})).toEqual([]);
+    const he = S.render({...FULL, name: {he: '', en: 'Israela Israeli'}}, 'he');
+    expect(he).toContain('<strong>שם:</strong> <span lang="en" dir="ltr">Israela Israeli</span>');
+    expect(S.validate({...FULL, name: {he: '', en: 'Israela Israeli'}})).toEqual([]);
   });
 
   test('validation: required fields, formats, and exceptions unless the site fully conforms', () => {
@@ -124,9 +125,22 @@ test.describe('engine', () => {
     expect(html.startsWith('<!doctype html>\n<!-- Hebrew accessibility statement made with Meliora Statement')).toBe(true);
     expect(html).toContain('has not been reviewed by legal counsel');
     expect(html).toContain('<html lang="he" dir="rtl">');
-    expect(html).toContain('<title>הצהרת נגישות — מליורה נובוטק בע&quot;מ</title>');
+    expect(html).toContain('<title>הצהרת נגישות — חברת הדוגמה בע&quot;מ</title>');
     expect(html).not.toMatch(/<style|<script|\sstyle=|\son\w+=/i);
     expect(S.render(FULL, 'en', {comment: false})).not.toContain('<!--');
+  });
+
+  test('as a package: require, import with names, and the global that a bundled form needs', async () => {
+    const {render, page} = await import('../src/meliora-statement.js');
+    expect([render, page]).toEqual([S.render, S.page]);
+    // A bundler gives the file a module object in a page; meliora-statement-ui.js still looks for the global.
+    const source = require('node:fs').readFileSync(require.resolve('../src/meliora-statement.js'), 'utf8');
+    const bundled = {exports: {}};
+    const root = {};
+    new Function('module', 'document', 'globalThis', source)(bundled, {}, root);
+    expect(root.MelioraStatement).toBe(bundled.exports);
+    expect(typeof root.MelioraStatement.render).toBe('function');
+    expect(globalThis.MelioraStatement).toBeUndefined();
   });
 
   test('the credit line is off by default', () => {
@@ -413,7 +427,7 @@ test('window.MelioraStatementConfig: mount point, language, defaults, no storage
   await expect(page.locator('input[name="org.en"]')).toBeHidden();
   await expect(page.getByRole('radio', {name: 'עומד בדרישות התקן', exact: true})).toBeChecked();
   await expect(page.locator('.ms-saved')).toBeHidden();
-  await fill(page, {name: {he: 'דנה'}, phone: '03-123-4567'});
+  await fill(page, {name: {he: 'ישראלה'}, phone: '03-123-4567'});
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('[data-action="download"]').click()]);
   expect(download.suggestedFilename()).toBe('hatsharat-negishut-he.html');
