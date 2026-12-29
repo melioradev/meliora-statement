@@ -436,8 +436,8 @@ test('window.MelioraStatementConfig: mount point, language, defaults, no storage
     const box = document.querySelector('main').appendChild(document.createElement('div'));
     window.MelioraStatement.mount({mount: box, filename: 'הצהרת נגישות'}).set(data);
   }, FULL);
-  const [second] = await Promise.all([page.waitForEvent('download'), page.locator('[data-action="download"]').nth(1).click()]);
-  expect(second.suggestedFilename()).toBe('הצהרת-נגישות-he.html');
+  await page.locator('[data-action="download"]').nth(1).click();
+  await expect(page.getByRole('status').nth(1)).toHaveText('הקובץ הצהרת-נגישות-he.html הורד.');
 });
 
 /* ---------- the GitHub Page ---------- */
