@@ -6,7 +6,8 @@
   --ms-field-border: #6b7390; --ms-tint: #eaf1fb; --ms-button: #2557b4; --ms-button-hover: #1c4592; --ms-button-ink: #fff;
   --ms-link: #2557b4; --ms-focus: #2557b4; --ms-error: #b3261e; --ms-mark: #fff1a8; --ms-mark-ink: #15173f;
   --ms-notice: #fff6e0; --ms-notice-line: #9a6b00;
-  color: var(--ms-ink);
+  /* Its own background, a little wider than the box, so the text stays readable on a page that has only a light theme. */
+  color-scheme: light dark; color: var(--ms-ink); background: var(--ms-paper); box-shadow: 0 0 0 .75rem var(--ms-paper);
 }
 @media (prefers-color-scheme: dark) {
   .meliora-statement {

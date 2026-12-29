@@ -201,7 +201,7 @@
     const order = ui === 'he' ? ['he', 'en'] : ['en', 'he'];
     const storageKey = config.storageKey || 'meliora.statement';
     const useStorage = config.storage !== false;
-    const filename = String(config.filename || 'accessibility-statement').replace(/[^\w.-]+/g, '-');
+    const filename = String(config.filename || 'accessibility-statement').replace(/[^\p{L}\p{N}_.-]+/gu, '-');
     const id = suffix => `ms${uid}-${suffix}`;
     uid += 1;
 
@@ -309,7 +309,7 @@
     const status = el('p', {className: 'ms-status', role: 'status'});
     const codeSummary = el('summary');
     const code = el('code');
-    const codePre = el('pre', {tabindex: '0'}, code);
+    const codePre = el('pre', {role: 'region', tabindex: '0'}, code);
     const details = el('details', {className: 'ms-code'}, codeSummary, codePre);
     const actions = el('div', {className: 'ms-actions'}, copyBtn, downloadBtn);
     const output = el('section', {className: 'ms-output', 'aria-labelledby': id('output-title')},
@@ -370,6 +370,8 @@
       const seen = new Map();
       for (const l of attempted) if (data.langs.includes(l)) for (const e of S.validate(data, l)) seen.set(e.field, e);
       if (attempted.size && !data.langs.length) seen.set('langs', {field: 'langs', code: 'langs'});
+      // A half-typed date reads as empty. It must not pass for "no audit yet".
+      if (attempted.size) for (const field of ['auditDate', 'updated']) if (one(field).validity.badInput) seen.set(field, {field, code: 'date'});
       return [...seen.values()];
     }
     function message(error) {
@@ -432,10 +434,11 @@
     function ready() {
       attempted.add(previewLang);
       const data = update({persist: false});
-      const errors = errorsFor(data).filter(e => S.validate(data, previewLang).some(v => v.field === e.field));
+      const errors = errorsFor(data).filter(e => e.code === 'date' || S.validate(data, previewLang).some(v => v.field === e.field));
       if (!errors.length) return data;
       status.textContent = t.fix(errors.length);
-      const first = target(errors[0].field, data);
+      const inputs = errors.map(e => target(e.field, data)).filter(Boolean);
+      const first = [...form.elements].find(input => inputs.includes(input));
       if (first) first.focus();
       return null;
     }
@@ -476,7 +479,7 @@
       try { localStorage.removeItem(storageKey); } catch { /* ignore */ }
       attempted.clear();
       write(S.normalize({...S.defaults(), ...(config.defaults || {})}));
-      update();
+      update({persist: false});
       status.textContent = t.cleared;
       form.querySelector('input, select, textarea').focus();
     }

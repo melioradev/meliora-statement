@@ -153,6 +153,13 @@ for (const lang of ['en', 'he']) {
   }
 }
 
+test('axe: embedded in a page with only a light theme, for a visitor who uses a dark one', async ({page}) => {
+  await page.emulateMedia({colorScheme: 'dark'});
+  await page.goto('/tests/fixtures/config.html');
+  await expect(preview(page)).toBeVisible();
+  await axe(page);
+});
+
 test('axe: the downloaded page in each language', async ({page}) => {
   for (const lang of ['he', 'en']) {
     await page.route('**/downloaded.html', route => route.fulfill({contentType: 'text/html; charset=utf-8', headers: {'Content-Security-Policy': CSP}, body: S.page(FULL, lang)}));
@@ -248,6 +255,21 @@ test('errors in Hebrew, focus on the Hebrew field first', async ({page}) => {
   await expect(page.getByRole('status')).toHaveText('יש לתקן 5 שדות לפני העתקה או הורדה של ההצהרה.');
   await expect(page.locator('input[name="org.he"]')).toBeFocused();
   await expect(page.locator('input[name="org.he"]')).toHaveAccessibleDescription(/יש להזין את שם הארגון לפחות בשפה אחת\./);
+});
+
+test('a half-typed audit date is an error, not “no audit yet”', async ({page, browserName}) => {
+  test.skip(browserName === 'webkit', 'The date field of Playwright’s WebKit is a plain text field');
+  await page.goto('/');
+  await fill(page, {...FULL, auditDate: ''});
+  const date = page.getByLabel('Date of the last accessibility audit');
+  await date.focus();
+  await page.keyboard.type('10');
+  await page.getByRole('button', {name: 'Copy the English HTML'}).click();
+  await expect(page.getByRole('status')).toHaveText('Fix 1 field before you copy or download the statement.');
+  await expect(date).toBeFocused();
+  await expect(date).toHaveAccessibleDescription(/Enter a full date\./);
+  await date.fill('2026-10-01');
+  await expect(date).not.toHaveAttribute('aria-invalid');
 });
 
 /* ---------- keyboard ---------- */
@@ -370,6 +392,7 @@ test('answers are saved in this browser and come back; Start over clears them af
   await page.getByRole('button', {name: 'Start over'}).click();
   await expect(page.locator('input[name="org.en"]')).toHaveValue('');
   await expect(page.getByRole('status')).toHaveText('The form was cleared.');
+  expect(await page.evaluate(() => localStorage.length)).toBe(0);
   await page.reload();
   await expect(page.getByLabel('Email')).toHaveValue('');
 });
@@ -392,6 +415,13 @@ test('window.MelioraStatementConfig: mount point, language, defaults, no storage
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('[data-action="download"]').click()]);
   expect(download.suggestedFilename()).toBe('hatsharat-negishut-he.html');
+  // A second generator with a Hebrew file name.
+  await page.evaluate(data => {
+    const box = document.querySelector('main').appendChild(document.createElement('div'));
+    window.MelioraStatement.mount({mount: box, filename: 'הצהרת נגישות'}).set(data);
+  }, FULL);
+  const [second] = await Promise.all([page.waitForEvent('download'), page.locator('[data-action="download"]').nth(1).click()]);
+  expect(second.suggestedFilename()).toBe('הצהרת-נגישות-he.html');
 });
 
 /* ---------- reflow and the credit ---------- */
