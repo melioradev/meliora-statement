@@ -440,6 +440,48 @@ test('window.MelioraStatementConfig: mount point, language, defaults, no storage
   expect(second.suggestedFilename()).toBe('הצהרת-נגישות-he.html');
 });
 
+/* ---------- the GitHub Page ---------- */
+
+test('GitHub Page: every file and link works under /meliora-statement/, in both languages', async ({page, request}) => {
+  const base = 'http://127.0.0.1:8792/meliora-statement/';
+  for (const [url, language, other] of [[base, 'עברית', `${base}he/`], [`${base}he/`, 'English', base]]) {
+    await page.goto(url);
+    await expect(preview(page)).toBeVisible();
+    const local = await page.evaluate(() => [...document.querySelectorAll('[src], [href]')].map(e => e.src || e.href)
+      .filter(u => u.startsWith(location.origin)));
+    expect(local.length).toBeGreaterThan(6);
+    for (const link of local) {
+      expect(link.startsWith(base), link).toBe(true);
+      expect((await request.get(link)).status(), link).toBe(200);
+    }
+    // The addresses that point at the published page itself, such as the picture for link previews.
+    const published = await page.evaluate(() => [...document.querySelectorAll('meta[content^="https://melioradev.github.io"], link[href^="https://melioradev.github.io"]')].map(e => e.content || e.href));
+    expect(published.length).toBeGreaterThan(4);
+    for (const link of published) expect((await request.get(link.replace('https://melioradev.github.io/meliora-statement/', base))).status(), link).toBe(200);
+    await page.getByRole('link', {name: language, exact: true}).click();
+    await expect(page).toHaveURL(other);
+    await expect(preview(page)).toBeVisible();
+  }
+});
+
+test.describe('README', () => {
+  test.skip(({browserName}) => browserName !== 'chromium', 'Node only: run once');
+
+  test('its pictures and links to files exist, and its code example is a valid statement', () => {
+    const fs = require('node:fs'), path = require('node:path');
+    const root = path.join(__dirname, '..');
+    const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+    const targets = [...readme.replace(/^```[\s\S]*?^```/gm, '').matchAll(/(?:src|href)="([^"]+)"|\]\(([^)\s]+)\)/g)].map(m => m[1] || m[2]);
+    const files = targets.filter(t => !/^(https?:|#)/.test(t));
+    expect(files.length).toBeGreaterThan(4);
+    for (const file of files) expect(fs.existsSync(path.join(root, file)), file).toBe(true);
+    const headings = [...readme.matchAll(/^#+ (.+)$/gm)].map(m => `#${m[1].toLowerCase().replace(/[^\p{L}\p{N} -]/gu, '').replace(/ /g, '-')}`);
+    for (const anchor of targets.filter(t => t.startsWith('#'))) expect(headings, anchor).toContain(anchor);
+    const example = readme.match(/const data = (\{[\s\S]*?\n\});/)[1];
+    expect(S.validate(new Function(`return ${example}`)())).toEqual([]);
+  });
+});
+
 /* ---------- reflow and the credit ---------- */
 
 test('320px wide at 200% text: no horizontal scrolling', async ({page}) => {

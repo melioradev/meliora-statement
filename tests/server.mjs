@@ -12,6 +12,7 @@ const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 's
 createServer(async (request, response) => {
   const url = new URL(request.url, 'http://127.0.0.1');
   let file = decodeURIComponent(url.pathname);
+  if (file.startsWith('/meliora-statement/')) file = file.slice('/meliora-statement'.length); // the GitHub Page's path
   if (file.endsWith('/')) file += 'index.html';
   const full = path.join(root, path.normalize(file));
   if (!full.startsWith(root)) { response.writeHead(403).end(); return; }

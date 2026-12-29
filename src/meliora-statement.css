@@ -28,7 +28,8 @@
 @media (min-width: 64rem) {
   .ms-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
   .ms-output { position: sticky; top: 1rem; }
-  .ms-preview { max-height: calc(100vh - 16rem); }
+  /* The rest of the column (buttons, message, HTML) stays on screen below the preview. */
+  .ms-preview { max-height: max(16rem, calc(100vh - 20.5rem)); }
 }
 
 /* Form */
@@ -87,7 +88,7 @@
 .ms-empty { margin: 0; padding: 1rem; border: 1px dashed var(--ms-field-border); border-radius: .75rem; }
 .ms-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 .ms-status { min-height: 1.5em; margin: 0; color: var(--ms-muted); }
-.ms-code summary { cursor: pointer; font-weight: 600; color: var(--ms-link); min-height: 2.75rem; display: flex; align-items: center; }
+.ms-code summary { cursor: pointer; font-weight: 600; color: var(--ms-link); padding-block: .625rem; }
 .ms-code pre {
   max-height: 24rem; margin: .5rem 0 0; padding: 1rem; overflow: auto; border: 1px solid var(--ms-line); border-radius: .5rem;
   background: var(--ms-surface); font: .8125rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere;

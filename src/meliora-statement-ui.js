@@ -22,7 +22,7 @@
       orgTitle: 'Your organization',
       org: 'Organization name',
       site: 'Website address',
-      siteHint: 'For example example.co.il',
+      siteHint: 'Such as example.co.il',
       coordTitle: 'Accessibility coordinator',
       name: 'Coordinator’s name',
       phone: 'Phone',

@@ -4,9 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Accessibility statement generator for Israeli websites — Meliora Statement</title>
-<meta name="description" content="Fill in a form and get an accessibility statement for an Israeli website (IS 5568, WCAG 2.1 AA) in Hebrew and English, ready to copy or download. Free, and everything stays in your browser.">
+<meta name="description" content="Fill in a form and get an accessibility statement for an Israeli website (IS 5568, WCAG level AA) in Hebrew and English, ready to copy or download. Free, and everything stays in your browser.">
+<link rel="canonical" href="https://melioradev.github.io/meliora-statement/">
 <link rel="alternate" hreflang="en" href="https://melioradev.github.io/meliora-statement/">
 <link rel="alternate" hreflang="he" href="https://melioradev.github.io/meliora-statement/he/">
+<link rel="alternate" hreflang="x-default" href="https://melioradev.github.io/meliora-statement/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Accessibility statement generator for Israeli websites">
+<meta property="og:description" content="Fill in a form and get an accessibility statement in Hebrew and English, ready to copy or download.">
+<meta property="og:url" content="https://melioradev.github.io/meliora-statement/">
+<meta property="og:image" content="https://melioradev.github.io/meliora-statement/docs/screenshots/form-light.png">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f8fc">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1030">
 <link rel="icon" href="docs/favicon.png" type="image/png">
 <link rel="stylesheet" href="demo/page.css">
 <link rel="stylesheet" href="src/meliora-statement.css">
@@ -22,13 +32,18 @@
 </header>
 <main id="main" tabindex="-1">
   <h1>Accessibility statement generator</h1>
-  <p class="lead">Fill in the form to get an accessibility statement for your website in Hebrew and English, following regulation 35 of the Equal Rights for Persons with Disabilities (Accessibility Adjustments for Service) Regulations, 2013, and Israeli Standard IS 5568. Copy the HTML into your site or download a ready page. Everything happens in your browser: nothing you type is sent anywhere.</p>
+  <p class="lead">Fill in the form and get an accessibility statement for your website, in Hebrew and English. Copy the HTML into your site, or download a ready page. Everything happens in your browser: nothing you type is sent anywhere.</p>
+  <p class="law">Israeli websites that serve the public publish this statement under regulation 35E (<span lang="he" dir="rtl">35ה</span>) of the Equal Rights for Persons with Disabilities (Accessibility Adjustments for Service) Regulations, 2013. The accessibility itself is measured by Israeli Standard IS 5568.</p>
   <div id="meliora-statement">
     <noscript><p>The generator needs JavaScript. You can also use the statement text from the <a href="https://github.com/melioradev/meliora-statement">source code</a>.</p></noscript>
   </div>
+  <section class="own-site" aria-labelledby="own-site-title">
+    <h2 id="own-site-title">Put the generator on your own site</h2>
+    <p>It is free: two scripts and one stylesheet, with no dependencies. Install it with <code>npm install meliora-statement</code>, or copy the files. The <a href="https://github.com/melioradev/meliora-statement#use-it-on-your-own-site">instructions are on GitHub</a>.</p>
+  </section>
 </main>
 <footer class="page-footer">
-  <p>Meliora Statement 0.1.0 · <a href="https://github.com/melioradev/meliora-statement/blob/main/LICENSE">MIT with visible attribution</a> · This tool is not legal advice.</p>
+  <p>Meliora Statement 0.1.0 · <a href="https://github.com/melioradev/meliora-statement">Source on GitHub</a> · <a href="https://www.npmjs.com/package/meliora-statement">npm package</a> · <a href="https://github.com/melioradev/meliora-statement/blob/main/LICENSE">MIT with visible attribution</a> · This tool is not legal advice.</p>
 </footer>
 </body>
 </html>

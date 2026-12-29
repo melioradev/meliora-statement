@@ -20,12 +20,12 @@ const answers = {
   },
   updated: '2026-12-29',
 };
-// at: the element to scroll to the top of the picture (default: the top of the page).
+// at: what to scroll to the top of the picture, or 'end' for the end of the page, where the credit is.
 const shots = [
   {name: 'form-light', width: 1200, height: 800, scheme: 'light', path: '/', at: '[data-field="langs"]'},
   {name: 'form-dark-he', width: 1200, height: 800, scheme: 'dark', path: '/he/', at: '[data-field="langs"]'},
-  {name: 'page-light', width: 1200, height: 800, scheme: 'light', path: '/'},
-  {name: 'mobile-he', width: 390, height: 780, scheme: 'light', path: '/he/', at: '[data-field="langs"]'},
+  {name: 'publish-light', width: 1200, height: 800, scheme: 'light', path: '/', at: 'end'},
+  {name: 'mobile-he', width: 390, height: 780, scheme: 'light', path: '/he/', at: 'end'},
 ];
 try {
   for (const shot of shots) {
@@ -33,7 +33,8 @@ try {
     const page = await context.newPage();
     await page.goto(`http://127.0.0.1:${PORT}${shot.path}`);
     await page.evaluate(data => { document.querySelector('.meliora-statement').__melioraStatement.set(data); }, answers);
-    if (shot.at) await page.locator(shot.at).evaluate(e => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 16));
+    if (shot.at === 'end') await page.locator('.ms-credit').evaluate(e => window.scrollTo(0, e.getBoundingClientRect().bottom + window.scrollY - innerHeight + 16));
+    else await page.locator(shot.at).evaluate(e => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 16));
     await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
     await page.screenshot({path: `docs/screenshots/${shot.name}.png`});
     await context.close();
